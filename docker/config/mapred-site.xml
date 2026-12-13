@@ -16,4 +16,36 @@
     <name>mapreduce.reduce.env</name>
     <value>HADOOP_MAPRED_HOME=/opt/hadoop</value>
   </property>
+
+  <!-- Container sizes -->
+  <property>
+    <name>mapreduce.map.memory.mb</name>
+    <value>${env.MR_CONTAINER_MB:-1024}</value>
+  </property>
+  <property>
+    <name>mapreduce.reduce.memory.mb</name>
+    <value>${env.MR_CONTAINER_MB:-1024}</value>
+  </property>
+  <property>
+    <name>yarn.app.mapreduce.am.resource.mb</name>
+    <value>${env.MR_CONTAINER_MB:-1024}</value>
+  </property>
+  <property>
+    <name>yarn.app.mapreduce.am.command-opts</name>
+    <value>-Xmx768m</value>
+  </property>
+
+  <!-- Job History Server: without these, job links point to 0.0.0.0 or the wrong node -->
+  <property>
+    <name>mapreduce.jobhistory.address</name>
+    <value>historyserver:10020</value>
+  </property>
+  <property>
+    <name>mapreduce.jobhistory.webapp.address</name>
+    <value>historyserver:19888</value>
+  </property>
+  <property>
+    <name>mapreduce.jobhistory.bind-host</name>
+    <value>0.0.0.0</value>
+  </property>
 </configuration>

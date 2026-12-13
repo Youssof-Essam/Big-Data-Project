@@ -1,4 +1,57 @@
 name: bda-local-cluster
+# ---------- shared settings (edit here once, every service gets it) ----------
+x-env: &env
+  HDFS_REPLICATION: ${HDFS_REPLICATION:-2}
+  YARN_NM_MEMORY_MB: ${YARN_NM_MEMORY_MB:-2048}
+  YARN_NM_VCORES: ${YARN_NM_VCORES:-2}
+  YARN_MAX_ALLOC_MB: ${YARN_MAX_ALLOC_MB:-2048}
+  YARN_MAX_ALLOC_VCORES: ${YARN_MAX_ALLOC_VCORES:-2}
+  MR_CONTAINER_MB: ${MR_CONTAINER_MB:-1024}
+
+x-common: &common
+  image: bda-cluster:latest
+  pull_policy: never # built locally once, never pulled
+  volumes:
+    - .:/workspace # data, src, notebooks, logs, scripts, configs
+  environment: *env
+  networks: [bda-net]
+
+x-health: &health
+  interval: 10s
+  timeout: 10s
+  retries: 30
+  start_period: 20s
+
+x-datanode: &datanode
+  <<: *common
+  command: ["datanode"]
+  depends_on:
+    namenode: { condition: service_healthy }
+
+x-nodemanager: &nodemanager
+  <<: *common
+  command: ["nodemanager"]
+  mem_limit: ${NM_MEM_LIMIT:-3g}
+  depends_on:
+    resourcemanager: { condition: service_healthy }
+  healthcheck:
+    <<: *health
+    test:
+      [
+        "CMD",
+        "curl",
+        "-sf",
+        "-o",
+        "/dev/null",
+        "http://localhost:8042/ws/v1/node/info",
+      ]
+
+x-spark-worker: &spark-worker
+  <<: *common
+  command: ["spark-worker"]
+  mem_limit: ${WORKER_MEM_LIMIT:-3g}
+  depends_on:
+    spark-master: { condition: service_healthy }
 
 networks:
   bda-net:
@@ -11,269 +64,217 @@ volumes:
 
 services:
   namenode:
-    build:
+    <<: *common
+    build: # the ONLY build: all services share this image
       context: .
       dockerfile: docker/Dockerfile
     container_name: namenode
     hostname: namenode
     command: ["namenode"]
     ports:
-      - "9870:9870"
-      - "8020:8020"
+      - "${HOST_BIND:-127.0.0.1}:${HDFS_RPC_PORT:-8020}:8020"
     volumes:
+      - .:/workspace
       - namenode-data:/hadoop/dfs/name
-      - ./data:/workspace/data
-      - ./src:/workspace/src
-      - ./notebooks:/workspace/notebooks
-      - ./logs:/workspace/logs
-      - ./docker/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
-      - ./docker/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
-      - ./docker/config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
-      - ./docker/config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
-      - ./docker/config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
-    networks:
-      - bda-net
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:9870/ > /dev/null || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
+      <<: *health
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://localhost:9870/"]
 
   datanode1:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
+    <<: *datanode
     container_name: datanode1
     hostname: datanode1
-    command: ["datanode"]
-    depends_on:
-      namenode:
-        condition: service_healthy
-    volumes:
-      - datanode1-data:/hadoop/dfs/data
-      - ./data:/workspace/data
-      - ./src:/workspace/src
-      - ./notebooks:/workspace/notebooks
-      - ./logs:/workspace/logs
-      - ./docker/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
-      - ./docker/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
-      - ./docker/config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
-      - ./docker/config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
-      - ./docker/config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
-    networks:
-      - bda-net
+    environment: { <<: *env, DN_HTTP_PORT: "9864" }
+    volumes: [".:/workspace", "datanode1-data:/hadoop/dfs/data"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://localhost:9864/"]
 
   datanode2:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
+    <<: *datanode
     container_name: datanode2
     hostname: datanode2
-    command: ["datanode"]
+    environment: { <<: *env, DN_HTTP_PORT: "9865" }
+    volumes: [".:/workspace", "datanode2-data:/hadoop/dfs/data"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://localhost:9865/"]
+
+  # one-shot: waits for HDFS, creates the folders Spark and YARN need, then exits
+  hdfs-init:
+    <<: *common
+    container_name: hdfs-init
+    command: ["hdfs-init"]
+    restart: "no"
     depends_on:
-      namenode:
-        condition: service_healthy
-    volumes:
-      - datanode2-data:/hadoop/dfs/data
-      - ./data:/workspace/data
-      - ./src:/workspace/src
-      - ./notebooks:/workspace/notebooks
-      - ./logs:/workspace/logs
-      - ./docker/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
-      - ./docker/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
-      - ./docker/config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
-      - ./docker/config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
-      - ./docker/config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
-    networks:
-      - bda-net
+      datanode1: { condition: service_healthy }
+      datanode2: { condition: service_healthy }
 
   resourcemanager:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
+    <<: *common
     container_name: resourcemanager
     hostname: resourcemanager
     command: ["resourcemanager"]
     depends_on:
-      namenode:
-        condition: service_healthy
-    ports:
-      - "8088:8088"
-    volumes:
-      - ./data:/workspace/data
-      - ./src:/workspace/src
-      - ./notebooks:/workspace/notebooks
-      - ./logs:/workspace/logs
-      - ./docker/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
-      - ./docker/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
-      - ./docker/config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
-      - ./docker/config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
-      - ./docker/config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
-    networks:
-      - bda-net
+      hdfs-init: { condition: service_completed_successfully }
+    healthcheck:
+      <<: *health
+      test:
+        [
+          "CMD",
+          "curl",
+          "-sf",
+          "-o",
+          "/dev/null",
+          "http://localhost:8088/ws/v1/cluster/info",
+        ]
 
   nodemanager1:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
+    <<: *nodemanager
     container_name: nodemanager1
     hostname: nodemanager1
-    command: ["nodemanager"]
-    depends_on:
-      - resourcemanager
-      - datanode1
-    mem_limit: 2500m
-    volumes:
-      - ./data:/workspace/data
-      - ./src:/workspace/src
-      - ./notebooks:/workspace/notebooks
-      - ./logs:/workspace/logs
-      - ./docker/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
-      - ./docker/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
-      - ./docker/config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
-      - ./docker/config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
-      - ./docker/config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
-    networks:
-      - bda-net
 
   nodemanager2:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
+    <<: *nodemanager
     container_name: nodemanager2
     hostname: nodemanager2
-    command: ["nodemanager"]
+
+  historyserver:
+    <<: *common
+    container_name: historyserver
+    hostname: historyserver
+    command: ["historyserver"]
     depends_on:
-      - resourcemanager
-      - datanode2
-    mem_limit: 2500m
-    volumes:
-      - ./data:/workspace/data
-      - ./src:/workspace/src
-      - ./notebooks:/workspace/notebooks
-      - ./logs:/workspace/logs
-      - ./docker/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
-      - ./docker/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
-      - ./docker/config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
-      - ./docker/config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
-      - ./docker/config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
-    networks:
-      - bda-net
+      hdfs-init: { condition: service_completed_successfully }
+    healthcheck:
+      <<: *health
+      test:
+        [
+          "CMD",
+          "curl",
+          "-sf",
+          "-o",
+          "/dev/null",
+          "http://localhost:19888/ws/v1/history/info",
+        ]
 
   spark-master:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
+    <<: *common
     container_name: spark-master
     hostname: spark-master
     command: ["spark-master"]
-    depends_on:
-      namenode:
-        condition: service_healthy
     environment:
-      - SPARK_MASTER_HOST=spark-master
-      - SPARK_MASTER_PORT=7077
-      - SPARK_MASTER_WEBUI_PORT=8080
+      <<: *env
+      SPARK_MASTER_HOST: spark-master
+      SPARK_MASTER_PORT: "7077"
+      SPARK_MASTER_WEBUI_PORT: "8080"
+      SPARK_PUBLIC_DNS: spark-master
     ports:
-      - "7077:7077"
-      - "8080:8080"
-    volumes:
-      - ./data:/workspace/data
-      - ./src:/workspace/src
-      - ./notebooks:/workspace/notebooks
-      - ./logs:/workspace/logs
-      - ./docker/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
-      - ./docker/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
-      - ./docker/config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
-      - ./docker/config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
-      - ./docker/config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
-    networks:
-      - bda-net
+      - "${HOST_BIND:-127.0.0.1}:${SPARK_MASTER_RPC_PORT:-7077}:7077"
+    depends_on:
+      namenode: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://localhost:8080/"]
 
   spark-worker-1:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
+    <<: *spark-worker
     container_name: spark-worker-1
     hostname: spark-worker-1
-    command: ["spark-worker"]
-    depends_on:
-      - spark-master
     environment:
-      - SPARK_WORKER_CORES=2
-      - SPARK_WORKER_MEMORY=2g
-    ports:
-      - "8081:8081"
-    mem_limit: 2500m
-    volumes:
-      - ./data:/workspace/data
-      - ./src:/workspace/src
-      - ./notebooks:/workspace/notebooks
-      - ./logs:/workspace/logs
-      - ./docker/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
-      - ./docker/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
-      - ./docker/config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
-      - ./docker/config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
-      - ./docker/config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
-    networks:
-      - bda-net
+      <<: *env
+      SPARK_WORKER_CORES: ${SPARK_WORKER_CORES:-2}
+      SPARK_WORKER_MEMORY: ${SPARK_WORKER_MEMORY:-2g}
+      SPARK_WORKER_WEBUI_PORT: "8081"
+      SPARK_PUBLIC_DNS: spark-worker-1
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://localhost:8081/"]
 
   spark-worker-2:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
+    <<: *spark-worker
     container_name: spark-worker-2
     hostname: spark-worker-2
-    command: ["spark-worker"]
-    depends_on:
-      - spark-master
     environment:
-      - SPARK_WORKER_CORES=2
-      - SPARK_WORKER_MEMORY=2g
-    ports:
-      - "8082:8081"
-    mem_limit: 2500m
-    volumes:
-      - ./data:/workspace/data
-      - ./src:/workspace/src
-      - ./notebooks:/workspace/notebooks
-      - ./logs:/workspace/logs
-      - ./docker/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
-      - ./docker/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
-      - ./docker/config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
-      - ./docker/config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
-      - ./docker/config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
-    networks:
-      - bda-net
+      <<: *env
+      SPARK_WORKER_CORES: ${SPARK_WORKER_CORES:-2}
+      SPARK_WORKER_MEMORY: ${SPARK_WORKER_MEMORY:-2g}
+      SPARK_WORKER_WEBUI_PORT: "8082"
+      SPARK_PUBLIC_DNS: spark-worker-2
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://localhost:8082/"]
 
+  spark-history:
+    <<: *common
+    container_name: spark-history
+    hostname: spark-history
+    command: ["spark-history"]
+    environment: { <<: *env, SPARK_PUBLIC_DNS: spark-history }
+    depends_on:
+      hdfs-init: { condition: service_completed_successfully }
+    healthcheck:
+      <<: *health
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://localhost:18080/"]
+
+  # "client is healthy" means "the whole cluster is ready"
   client:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
+    <<: *common
     container_name: client
     hostname: client
     command: ["client"]
-    depends_on:
-      - namenode
-      - datanode1
-      - datanode2
-      - resourcemanager
-      - spark-master
-      - spark-worker-1
-      - spark-worker-2
     environment:
-      - SPARK_LOCAL_IP=client
+      <<: *env
+      SPARK_LOCAL_IP: client
+      SPARK_PUBLIC_DNS: client
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:-bda}
     ports:
-      - "8888:8888"
+      - "${HOST_BIND:-127.0.0.1}:${JUPYTER_PORT:-8888}:8888"
+    depends_on:
+      hdfs-init: { condition: service_completed_successfully }
+      nodemanager1: { condition: service_healthy }
+      nodemanager2: { condition: service_healthy }
+      historyserver: { condition: service_healthy }
+      spark-worker-1: { condition: service_healthy }
+      spark-worker-2: { condition: service_healthy }
+      spark-history: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test:
+        ["CMD", "curl", "-sf", "-o", "/dev/null", "http://localhost:8888/api"]
+
+  # All web UIs go through here: it rewrites container names to localhost
+  gateway:
+    image: nginx:1.27-alpine
+    container_name: gateway
+    networks: [bda-net]
     volumes:
-      - ./data:/workspace/data
-      - ./src:/workspace/src
-      - ./notebooks:/workspace/notebooks
-      - ./logs:/workspace/logs
-      - ./docker/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
-      - ./docker/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
-      - ./docker/config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
-      - ./docker/config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
-      - ./docker/config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
-    networks:
-      - bda-net
+      - ./docker/gateway/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+    environment:
+      NAMENODE_UI_PORT: ${NAMENODE_UI_PORT:-9870}
+      DN1_UI_PORT: ${DN1_UI_PORT:-9864}
+      DN2_UI_PORT: ${DN2_UI_PORT:-9865}
+      RM_UI_PORT: ${RM_UI_PORT:-8088}
+      NM1_UI_PORT: ${NM1_UI_PORT:-8042}
+      NM2_UI_PORT: ${NM2_UI_PORT:-8043}
+      JHS_UI_PORT: ${JHS_UI_PORT:-19888}
+      SPARK_UI_PORT: ${SPARK_UI_PORT:-8080}
+      WORKER1_UI_PORT: ${WORKER1_UI_PORT:-8081}
+      WORKER2_UI_PORT: ${WORKER2_UI_PORT:-8082}
+      SPARK_HISTORY_PORT: ${SPARK_HISTORY_PORT:-18080}
+      SPARK_APP_UI_PORT: ${SPARK_APP_UI_PORT:-4040}
+      SPARK_APP_UI_PORT2: ${SPARK_APP_UI_PORT2:-4041}
+    ports:
+      - "${HOST_BIND:-127.0.0.1}:${NAMENODE_UI_PORT:-9870}:9870"
+      - "${HOST_BIND:-127.0.0.1}:${DN1_UI_PORT:-9864}:9864"
+      - "${HOST_BIND:-127.0.0.1}:${DN2_UI_PORT:-9865}:9865"
+      - "${HOST_BIND:-127.0.0.1}:${RM_UI_PORT:-8088}:8088"
+      - "${HOST_BIND:-127.0.0.1}:${NM1_UI_PORT:-8042}:8042"
+      - "${HOST_BIND:-127.0.0.1}:${NM2_UI_PORT:-8043}:8043"
+      - "${HOST_BIND:-127.0.0.1}:${JHS_UI_PORT:-19888}:19888"
+      - "${HOST_BIND:-127.0.0.1}:${SPARK_UI_PORT:-8080}:8080"
+      - "${HOST_BIND:-127.0.0.1}:${WORKER1_UI_PORT:-8081}:8081"
+      - "${HOST_BIND:-127.0.0.1}:${WORKER2_UI_PORT:-8082}:8082"
+      - "${HOST_BIND:-127.0.0.1}:${SPARK_HISTORY_PORT:-18080}:18080"
+      - "${HOST_BIND:-127.0.0.1}:${SPARK_APP_UI_PORT:-4040}:4040"
+      - "${HOST_BIND:-127.0.0.1}:${SPARK_APP_UI_PORT2:-4041}:4041"

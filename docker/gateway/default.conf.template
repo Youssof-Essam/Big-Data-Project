@@ -1,0 +1,71 @@
+# Browser -> gateway -> container. Internal cluster traffic never passes here.
+# Container names inside pages/redirects are rewritten to localhost:<host port>.
+
+map $server_port $upstream {
+    9870  namenode:9870;
+    9864  datanode1:9864;
+    9865  datanode2:9865;
+    8088  resourcemanager:8088;
+    8042  nodemanager1:8042;
+    8043  nodemanager2:8042;
+    19888 historyserver:19888;
+    8080  spark-master:8080;
+    8081  spark-worker-1:8081;
+    8082  spark-worker-2:8082;
+    18080 spark-history:18080;
+    4040  client:4040;
+    4041  client:4041;
+}
+
+resolver 127.0.0.11 valid=10s ipv6=off;   # Docker DNS, so start order does not matter
+
+# --- links inside HTML / JSON / JS ---
+sub_filter_once off;
+sub_filter_types application/json application/javascript text/javascript application/x-javascript;
+sub_filter 'namenode:9870'        'localhost:${NAMENODE_UI_PORT}';
+sub_filter 'datanode1:9864'       'localhost:${DN1_UI_PORT}';
+sub_filter 'datanode2:9865'       'localhost:${DN2_UI_PORT}';
+sub_filter 'resourcemanager:8088' 'localhost:${RM_UI_PORT}';
+sub_filter 'nodemanager1:8042'    'localhost:${NM1_UI_PORT}';
+sub_filter 'nodemanager2:8042'    'localhost:${NM2_UI_PORT}';
+sub_filter 'historyserver:19888'  'localhost:${JHS_UI_PORT}';
+sub_filter 'spark-master:8080'    'localhost:${SPARK_UI_PORT}';
+sub_filter 'spark-worker-1:8081'  'localhost:${WORKER1_UI_PORT}';
+sub_filter 'spark-worker-2:8082'  'localhost:${WORKER2_UI_PORT}';
+sub_filter 'spark-history:18080'  'localhost:${SPARK_HISTORY_PORT}';
+sub_filter 'client:4040'          'localhost:${SPARK_APP_UI_PORT}';
+sub_filter 'client:4041'          'localhost:${SPARK_APP_UI_PORT2}';
+# NameNode "Datanodes" tab builds its links in JavaScript
+sub_filter 'n.name.split(":")[0]' 'window.location.hostname';
+
+# --- redirects (Location / Refresh headers) ---
+proxy_redirect ~^(?:https?:)?//namenode:9870(.*)$        http://localhost:${NAMENODE_UI_PORT}$1;
+proxy_redirect ~^(?:https?:)?//datanode1:9864(.*)$       http://localhost:${DN1_UI_PORT}$1;
+proxy_redirect ~^(?:https?:)?//datanode2:9865(.*)$       http://localhost:${DN2_UI_PORT}$1;
+proxy_redirect ~^(?:https?:)?//resourcemanager:8088(.*)$ http://localhost:${RM_UI_PORT}$1;
+proxy_redirect ~^(?:https?:)?//nodemanager1:8042(.*)$    http://localhost:${NM1_UI_PORT}$1;
+proxy_redirect ~^(?:https?:)?//nodemanager2:8042(.*)$    http://localhost:${NM2_UI_PORT}$1;
+proxy_redirect ~^(?:https?:)?//historyserver:19888(.*)$  http://localhost:${JHS_UI_PORT}$1;
+proxy_redirect ~^(?:https?:)?//spark-master:8080(.*)$    http://localhost:${SPARK_UI_PORT}$1;
+proxy_redirect ~^(?:https?:)?//spark-worker-1:8081(.*)$  http://localhost:${WORKER1_UI_PORT}$1;
+proxy_redirect ~^(?:https?:)?//spark-worker-2:8082(.*)$  http://localhost:${WORKER2_UI_PORT}$1;
+proxy_redirect ~^(?:https?:)?//spark-history:18080(.*)$  http://localhost:${SPARK_HISTORY_PORT}$1;
+proxy_redirect ~^(?:https?:)?//client:4040(.*)$          http://localhost:${SPARK_APP_UI_PORT}$1;
+proxy_redirect ~^(?:https?:)?//client:4041(.*)$          http://localhost:${SPARK_APP_UI_PORT2}$1;
+
+proxy_http_version 1.1;
+proxy_set_header Connection "";
+proxy_set_header Host $http_host;
+proxy_set_header Accept-Encoding "";      # rewriting needs uncompressed pages
+proxy_read_timeout 300s;
+proxy_max_temp_file_size 0;
+client_max_body_size 0;                   # HDFS file upload from the browser
+
+server {
+    listen 9870; listen 9864; listen 9865; listen 8088; listen 8042; listen 8043;
+    listen 19888; listen 8080; listen 8081; listen 8082; listen 18080; listen 4040; listen 4041;
+
+    location / {
+        proxy_pass http://$upstream;
+    }
+}

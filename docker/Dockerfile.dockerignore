@@ -1,0 +1,11 @@
+.git/
+.vscode/
+__pycache__/
+*.pyc
+.venv/
+venv/
+data/
+logs/
+notebooks/
+src/
+hadoop-3.3.6.tar.gz

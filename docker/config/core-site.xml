@@ -8,4 +8,9 @@
     <name>hadoop.tmp.dir</name>
     <value>/tmp/hadoop-tmp</value>
   </property>
+  <!-- the web UIs browse as root, so folders and logs open instead of "Permission denied: dr.who" -->
+  <property>
+    <name>hadoop.http.staticuser.user</name>
+    <value>root</value>
+  </property>
 </configuration>
