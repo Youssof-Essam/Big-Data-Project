@@ -1,0 +1,83 @@
+=== Phase 1: HDFS storage, Sun Dec 13 10:25:13 PM UTC 2026 ===
+Data rows (without header): 1516948
+
+$ ls -lh data/raw/MetroPT3(AirCompressor).csv
+-rwxrwxrwx 1 root root 209M May 23  2023 data/raw/MetroPT3(AirCompressor).csv
+
+$ hdfs dfs -mkdir -p /project/raw /project/reference /project/processed /project/output
+
+$ hdfs dfs -put -f data/raw/MetroPT3(AirCompressor).csv /project/raw/metropt3.csv
+
+$ hdfs dfs -put -f data/failures.csv /project/reference/failures.csv
+
+$ hdfs dfs -ls -R -h /project
+drwxr-xr-x   - root supergroup          0 2026-12-13 22:25 /project/output
+drwxr-xr-x   - root supergroup          0 2026-12-13 22:25 /project/processed
+drwxr-xr-x   - root supergroup          0 2026-12-13 22:26 /project/raw
+-rw-r--r--   2 root supergroup    208.2 M 2026-12-13 22:26 /project/raw/metropt3.csv
+drwxr-xr-x   - root supergroup          0 2026-12-13 22:26 /project/reference
+-rw-r--r--   2 root supergroup        243 2026-12-13 22:26 /project/reference/failures.csv
+
+$ hdfs dfs -du -h /project
+0        0        /project/output
+0        0        /project/processed
+208.2 M  416.4 M  /project/raw
+243      486      /project/reference
+
+$ hdfs fsck /project -files -blocks
+Connecting to namenode via http://namenode:9870/fsck?ugi=root&files=1&blocks=1&path=%2Fproject
+FSCK started by root (auth:SIMPLE) from /172.18.0.14 for path /project at Sun Dec 13 22:26:24 UTC 2026
+
+/project <dir>
+/project/output <dir>
+/project/processed <dir>
+/project/raw <dir>
+/project/raw/metropt3.csv 218300507 bytes, replicated: replication=2, 2 block(s):  OK
+0. BP-1595384532-172.18.0.2-1796999019124:blk_1073741879_1055 len=134217728 Live_repl=2
+1. BP-1595384532-172.18.0.2-1796999019124:blk_1073741880_1056 len=84082779 Live_repl=2
+
+/project/reference <dir>
+/project/reference/failures.csv 243 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-1595384532-172.18.0.2-1796999019124:blk_1073741881_1057 len=243 Live_repl=2
+
+
+Status: HEALTHY
+ Number of data-nodes:	2
+ Number of racks:		1
+ Total dirs:			5
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	218300750 B
+ Total files:	2
+ Total blocks (validated):	3 (avg. block size 72766916 B)
+ Minimally replicated blocks:	3 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	2
+ Average block replication:	2.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Sun Dec 13 22:26:24 UTC 2026 in 58 milliseconds
+
+
+The filesystem under path '/project' is HEALTHY
+
+=== Done ===

@@ -1,0 +1,16 @@
+=== BDA cluster pre-flight  Sat Dec 12 03:06:21 PM UTC 2026 ===
+[PASS] HDFS: 2 DataNodes alive
+[PASS] HDFS: /spark-events and /tmp/logs exist
+[PASS] HDFS: write and read a file
+[PASS] YARN: 2 NodeManagers running
+[PASS] MapReduce: Hadoop Streaming with Python
+[PASS] YARN: aggregated logs available
+[PASS] History Server: job is listed
+[PASS] Spark standalone: 2 workers
+[PASS] Spark standalone: PySpark job on HDFS
+[PASS] Spark: event log saved for history server
+[PASS] Spark on YARN: PySpark job
+[PASS] pandas + MLlib + Structured Streaming
+[PASS] Web UIs and Jupyter answer
+[PASS] Application 'logs' link opens
+=== PASS: 14   FAIL: 0   (log: logs/preflight-20261212-150621.log) ===

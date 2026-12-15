@@ -1,0 +1,200 @@
+Replaying 1,452 readings from 2020-05-29 22:00:00 to 2020-05-30 02:00:00
+26/12/14 19:30:29 INFO SparkContext: Running Spark version 3.5.3
+26/12/14 19:30:29 INFO SparkContext: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/14 19:30:29 INFO SparkContext: Java version 11.0.33.1
+26/12/14 19:30:29 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/14 19:30:29 INFO ResourceUtils: ==============================================================
+26/12/14 19:30:29 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/14 19:30:29 INFO ResourceUtils: ==============================================================
+26/12/14 19:30:29 INFO SparkContext: Submitted application: Phase4-Streaming
+26/12/14 19:30:29 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 768, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/14 19:30:30 INFO ResourceProfile: Limiting resource is cpu
+26/12/14 19:30:30 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/14 19:30:30 INFO SecurityManager: Changing view acls to: root
+26/12/14 19:30:30 INFO SecurityManager: Changing modify acls to: root
+26/12/14 19:30:30 INFO SecurityManager: Changing view acls groups to: 
+26/12/14 19:30:30 INFO SecurityManager: Changing modify acls groups to: 
+26/12/14 19:30:30 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: root; groups with view permissions: EMPTY; users with modify permissions: root; groups with modify permissions: EMPTY
+26/12/14 19:30:30 INFO Utils: Successfully started service 'sparkDriver' on port 38365.
+26/12/14 19:30:30 INFO SparkEnv: Registering MapOutputTracker
+26/12/14 19:30:30 INFO SparkEnv: Registering BlockManagerMaster
+26/12/14 19:30:30 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/14 19:30:30 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/14 19:30:30 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/14 19:30:30 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-eeff40f5-a45c-48a3-bc40-ccddb3526ceb
+26/12/14 19:30:30 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/14 19:30:30 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/14 19:30:31 INFO JettyUtils: Start Jetty client:4040 for SparkUI
+26/12/14 19:30:31 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/14 19:30:32 INFO Executor: Starting executor ID driver on host client
+26/12/14 19:30:32 INFO Executor: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/14 19:30:32 INFO Executor: Java version 11.0.33.1
+26/12/14 19:30:32 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/14 19:30:32 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@3dcf79a0 for default.
+26/12/14 19:30:32 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 37321.
+26/12/14 19:30:32 INFO NettyBlockTransferService: Server created on client:37321
+26/12/14 19:30:32 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/14 19:30:32 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, client, 37321, None)
+26/12/14 19:30:32 INFO BlockManagerMasterEndpoint: Registering block manager client:37321 with 434.4 MiB RAM, BlockManagerId(driver, client, 37321, None)
+26/12/14 19:30:32 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, client, 37321, None)
+26/12/14 19:30:32 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, client, 37321, None)
+26/12/14 19:30:34 INFO SingleEventLogFileWriter: Logging events to hdfs://namenode:8020/spark-events/local-1797276631996.inprogress
+[producer] file 00: sensor time 2020-05-29 22:00:00, 60 readings
+[producer] file 01: sensor time 2020-05-29 22:10:00, 61 readings
+[producer] file 02: sensor time 2020-05-29 22:20:00, 61 readings
+[producer] file 03: sensor time 2020-05-29 22:30:00, 60 readings
+[producer] file 04: sensor time 2020-05-29 22:40:00, 61 readings
+[producer] file 05: sensor time 2020-05-29 22:50:00, 60 readings
+[producer] file 06: sensor time 2020-05-29 23:00:00, 61 readings
+[producer] file 07: sensor time 2020-05-29 23:10:00, 60 readings
+[producer] file 08: sensor time 2020-05-29 23:20:00, 61 readings
+[producer] file 09: sensor time 2020-05-29 23:30:00, 60 readings
+
+--- micro-batch 0: 3 windows updated, latency 31.69 s ---
+  21:40-22:10  n= 60  loaded=  21.7%  current=3.92 A  TP3=9.50
+  21:50-22:20  n= 60  loaded=  21.7%  current=3.92 A  TP3=9.50
+  22:00-22:30  n= 60  loaded=  21.7%  current=3.92 A  TP3=9.50
+[producer] file 10: sensor time 2020-05-29 23:40:00, 61 readings
+
+--- micro-batch 1: 3 windows updated, latency 32.17 s ---
+  21:50-22:20  n=121  loaded=  10.7%  current=1.97 A  TP3=9.14
+  22:00-22:30  n=121  loaded=  10.7%  current=1.97 A  TP3=9.14
+  22:10-22:40  n= 61  loaded=   0.0%  current=0.04 A  TP3=8.79
+[producer] file 11: sensor time 2020-05-29 23:50:00, 60 readings
+[producer] file 12: sensor time 2020-05-30 00:00:00, 61 readings
+[producer] file 13: sensor time 2020-05-30 00:10:00, 60 readings
+
+--- micro-batch 2: 3 windows updated, latency 36.55 s ---
+  22:00-22:30  n=182  loaded=  14.3%  current=2.20 A  TP3=9.09
+  22:10-22:40  n=122  loaded=  10.7%  current=1.35 A  TP3=8.88
+  22:20-22:50  n= 61  loaded=  21.3%  current=2.65 A  TP3=8.98
+[producer] file 14: sensor time 2020-05-30 00:20:00, 61 readings
+
+--- micro-batch 3: 3 windows updated, latency 36.13 s ---
+  22:10-22:40  n=182  loaded=   7.1%  current=1.31 A  TP3=8.97
+  22:20-22:50  n=121  loaded=  10.7%  current=1.95 A  TP3=9.06
+  22:30-23:00  n= 60  loaded=   0.0%  current=1.23 A  TP3=9.14
+[producer] file 15: sensor time 2020-05-30 00:30:00, 60 readings
+
+--- micro-batch 4: 3 windows updated, latency 35.92 s ---
+  22:20-22:50  n=182  loaded=  12.6%  current=1.59 A  TP3=8.85
+  22:30-23:00  n=121  loaded=   8.3%  current=1.06 A  TP3=8.78
+  22:40-23:10  n= 61  loaded=  16.4%  current=0.90 A  TP3=8.42
+
+--- micro-batch 5: 3 windows updated, latency 34.50 s ---
+  22:30-23:00  n=181  loaded=  13.8%  current=2.06 A  TP3=9.06
+  22:40-23:10  n=121  loaded=  20.7%  current=2.47 A  TP3=9.02
+  22:50-23:20  n= 60  loaded=  25.0%  current=4.06 A  TP3=9.62
+
+--- micro-batch 6: 3 windows updated, latency 32.28 s ---
+  22:40-23:10  n=182  loaded=  13.7%  current=1.66 A  TP3=8.96
+  22:50-23:20  n=121  loaded=  12.4%  current=2.04 A  TP3=9.23
+  23:00-23:30  n= 61  loaded=   0.0%  current=0.04 A  TP3=8.84
+[producer] file 16: sensor time 2020-05-30 00:40:00, 61 readings
+
+--- micro-batch 7: 3 windows updated, latency 30.45 s ---
+  22:50-23:20  n=181  loaded=  25.4%  current=2.35 A  TP3=8.95
+  23:00-23:30  n=121  loaded=  25.6%  current=1.50 A  TP3=8.62
+  23:10-23:40  n= 60  loaded=  51.7%  current=2.99 A  TP3=8.39
+
+--- micro-batch 8: 3 windows updated, latency 26.98 s ---
+  23:00-23:30  n=182  loaded=  50.5%  current=2.89 A  TP3=8.60
+  23:10-23:40  n=121  loaded=  76.0%  current=4.33 A  TP3=8.48
+  23:20-23:50  n= 61  loaded= 100.0%  current=5.64 A  TP3=8.57
+[producer] file 17: sensor time 2020-05-30 00:50:00, 60 readings
+
+--- micro-batch 9: 3 windows updated, latency 24.94 s ---
+  23:10-23:40  n=181  loaded=  84.0%  current=4.76 A  TP3=8.51   *** ALERT: continuous load ***
+  23:20-23:50  n=121  loaded= 100.0%  current=5.64 A  TP3=8.56   *** ALERT: continuous load ***
+  23:30-00:00  n= 60  loaded= 100.0%  current=5.64 A  TP3=8.55
+
+--- micro-batch 10: 3 windows updated, latency 23.25 s ---
+  23:20-23:50  n=182  loaded= 100.0%  current=5.65 A  TP3=8.55   *** ALERT: continuous load ***
+  23:30-00:00  n=121  loaded= 100.0%  current=5.65 A  TP3=8.54   *** ALERT: continuous load ***
+  23:40-00:10  n= 61  loaded= 100.0%  current=5.65 A  TP3=8.53
+
+--- micro-batch 11: 3 windows updated, latency 21.20 s ---
+  23:30-00:00  n=181  loaded= 100.0%  current=5.61 A  TP3=8.44   *** ALERT: continuous load ***
+  23:40-00:10  n=121  loaded= 100.0%  current=5.59 A  TP3=8.38   *** ALERT: continuous load ***
+  23:50-00:20  n= 60  loaded= 100.0%  current=5.54 A  TP3=8.22
+[producer] file 18: sensor time 2020-05-30 01:00:00, 61 readings
+
+--- micro-batch 12: 3 windows updated, latency 19.14 s ---
+  23:40-00:10  n=182  loaded= 100.0%  current=5.59 A  TP3=8.37   *** ALERT: continuous load ***
+  23:50-00:20  n=121  loaded= 100.0%  current=5.56 A  TP3=8.29   *** ALERT: continuous load ***
+  00:00-00:30  n= 61  loaded= 100.0%  current=5.58 A  TP3=8.35
+
+--- micro-batch 13: 3 windows updated, latency 17.65 s ---
+  23:50-00:20  n=181  loaded= 100.0%  current=5.58 A  TP3=8.31   *** ALERT: continuous load ***
+  00:00-00:30  n=121  loaded= 100.0%  current=5.60 A  TP3=8.36   *** ALERT: continuous load ***
+  00:10-00:40  n= 60  loaded= 100.0%  current=5.61 A  TP3=8.37
+[producer] file 19: sensor time 2020-05-30 01:10:00, 60 readings
+
+--- micro-batch 14: 3 windows updated, latency 16.52 s ---
+  00:00-00:30  n=182  loaded= 100.0%  current=5.58 A  TP3=8.37   *** ALERT: continuous load ***
+  00:10-00:40  n=121  loaded= 100.0%  current=5.58 A  TP3=8.38   *** ALERT: continuous load ***
+  00:20-00:50  n= 61  loaded= 100.0%  current=5.54 A  TP3=8.39
+[producer] file 20: sensor time 2020-05-30 01:20:00, 61 readings
+
+--- micro-batch 15: 3 windows updated, latency 15.73 s ---
+  00:10-00:40  n=181  loaded= 100.0%  current=5.58 A  TP3=8.39   *** ALERT: continuous load ***
+  00:20-00:50  n=121  loaded= 100.0%  current=5.56 A  TP3=8.40   *** ALERT: continuous load ***
+  00:30-01:00  n= 60  loaded= 100.0%  current=5.58 A  TP3=8.41
+
+--- micro-batch 16: 3 windows updated, latency 14.48 s ---
+  00:20-00:50  n=182  loaded= 100.0%  current=5.56 A  TP3=8.40   *** ALERT: continuous load ***
+  00:30-01:00  n=121  loaded= 100.0%  current=5.57 A  TP3=8.41   *** ALERT: continuous load ***
+  00:40-01:10  n= 61  loaded= 100.0%  current=5.57 A  TP3=8.41
+[producer] file 21: sensor time 2020-05-30 01:30:00, 61 readings
+
+--- micro-batch 17: 3 windows updated, latency 13.07 s ---
+  00:30-01:00  n=181  loaded= 100.0%  current=5.57 A  TP3=8.41   *** ALERT: continuous load ***
+  00:40-01:10  n=121  loaded= 100.0%  current=5.56 A  TP3=8.41   *** ALERT: continuous load ***
+  00:50-01:20  n= 60  loaded= 100.0%  current=5.55 A  TP3=8.41
+[producer] file 22: sensor time 2020-05-30 01:40:00, 60 readings
+[producer] file 23: sensor time 2020-05-30 01:50:00, 60 readings
+
+--- micro-batch 18: 3 windows updated, latency 19.73 s ---
+  00:40-01:10  n=182  loaded= 100.0%  current=5.57 A  TP3=8.41   *** ALERT: continuous load ***
+  00:50-01:20  n=121  loaded= 100.0%  current=5.57 A  TP3=8.41   *** ALERT: continuous load ***
+  01:00-01:30  n= 61  loaded= 100.0%  current=5.58 A  TP3=8.41
+
+--- micro-batch 19: 3 windows updated, latency 17.96 s ---
+  00:50-01:20  n=181  loaded= 100.0%  current=5.57 A  TP3=8.41   *** ALERT: continuous load ***
+  01:00-01:30  n=121  loaded= 100.0%  current=5.58 A  TP3=8.41   *** ALERT: continuous load ***
+  01:10-01:40  n= 60  loaded= 100.0%  current=5.57 A  TP3=8.41
+
+--- micro-batch 20: 3 windows updated, latency 15.70 s ---
+  01:00-01:30  n=182  loaded= 100.0%  current=5.57 A  TP3=8.41   *** ALERT: continuous load ***
+  01:10-01:40  n=121  loaded= 100.0%  current=5.56 A  TP3=8.40   *** ALERT: continuous load ***
+  01:20-01:50  n= 61  loaded= 100.0%  current=5.56 A  TP3=8.40
+
+--- micro-batch 21: 3 windows updated, latency 13.52 s ---
+  01:10-01:40  n=182  loaded= 100.0%  current=5.57 A  TP3=8.40   *** ALERT: continuous load ***
+  01:20-01:50  n=122  loaded= 100.0%  current=5.57 A  TP3=8.40   *** ALERT: continuous load ***
+  01:30-02:00  n= 61  loaded= 100.0%  current=5.59 A  TP3=8.40
+
+--- micro-batch 22: 3 windows updated, latency 11.12 s ---
+  01:20-01:50  n=182  loaded= 100.0%  current=5.57 A  TP3=8.39   *** ALERT: continuous load ***
+  01:30-02:00  n=121  loaded= 100.0%  current=5.58 A  TP3=8.39   *** ALERT: continuous load ***
+  01:40-02:10  n= 60  loaded= 100.0%  current=5.57 A  TP3=8.37
+
+--- micro-batch 23: 3 windows updated, latency 8.72 s ---
+  01:30-02:00  n=181  loaded= 100.0%  current=5.58 A  TP3=8.38   *** ALERT: continuous load ***
+  01:40-02:10  n=120  loaded= 100.0%  current=5.57 A  TP3=8.37   *** ALERT: continuous load ***
+  01:50-02:20  n= 60  loaded= 100.0%  current=5.58 A  TP3=8.37
+
+=== SUMMARY ===
+files sent: 24, micro-batches: 24, windows: 26
+count    24.000
+mean     22.892
+std       8.878
+min       8.721
+25%      15.723
+50%      20.464
+75%      31.812
+max      36.548
+first alert window: 2020-05-29 23:10:00 to 2020-05-29 23:40:00 (reported leak start 2020-05-29 23:30:00)
+[NbConvertApp] Converting notebook notebooks/05_structured_streaming.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 184439 bytes to notebooks/05_structured_streaming.ipynb

@@ -1,0 +1,41 @@
+=== BDA cluster pre-flight  Mon Dec 14 08:30:06 PM UTC 2026 ===
+[PASS] HDFS: 2 DataNodes alive
+[PASS] HDFS: /spark-events and /tmp/logs exist
+[PASS] HDFS: write and read a file
+[PASS] YARN: 2 NodeManagers running
+[PASS] MapReduce: Hadoop Streaming with Python
+[PASS] YARN: aggregated logs available
+[PASS] History Server: job is listed
+[PASS] Spark standalone: 2 workers
+[PASS] Spark standalone: PySpark job on HDFS
+[PASS] Spark: event log saved for history server
+[PASS] Spark on YARN: PySpark job
+[FAIL] pandas + MLlib + Structured Streaming
+       	at org.apache.spark.sql.execution.streaming.ProgressReporter.reportTimeTaken$(ProgressReporter.scala:425)
+       	at org.apache.spark.sql.execution.streaming.StreamExecution.reportTimeTaken(StreamExecution.scala:67)
+       	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.$anonfun$runActivatedStream$1(MicroBatchExecution.scala:249)
+       	at org.apache.spark.sql.execution.streaming.ProcessingTimeExecutor.execute(TriggerExecutor.scala:67)
+       	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.runActivatedStream(MicroBatchExecution.scala:239)
+       	at org.apache.spark.sql.execution.streaming.StreamExecution.$anonfun$runStream$1(StreamExecution.scala:311)
+       	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23)
+       	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900)
+       	at org.apache.spark.sql.execution.streaming.StreamExecution.org$apache$spark$sql$execution$streaming$StreamExecution$$runStream(StreamExecution.scala:289)
+       	at org.apache.spark.sql.execution.streaming.StreamExecution$$anon$1.$anonfun$run$1(StreamExecution.scala:211)
+       	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23)
+       	at org.apache.spark.JobArtifactSet$.withActiveJobArtifactState(JobArtifactSet.scala:94)
+       	at org.apache.spark.sql.execution.streaming.StreamExecution$$anon$1.run(StreamExecution.scala:211)
+       26/12/14 20:49:25 INFO MicroBatchExecution: Async log purge executor pool for query r [id = 7b9c833f-071d-440e-bdb7-29fbd7c847ca, runId = 9f445552-9421-4e0a-a131-ecf1fa12104d] has been shutdown
+       26/12/14 20:49:29 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+       26/12/14 20:49:30 INFO MemoryStore: MemoryStore cleared
+       26/12/14 20:49:30 INFO BlockManager: BlockManager stopped
+       26/12/14 20:49:31 INFO BlockManagerMaster: BlockManagerMaster stopped
+       26/12/14 20:49:32 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+       26/12/14 20:49:33 INFO SparkContext: Successfully stopped SparkContext
+       26/12/14 20:49:33 INFO ShutdownHookManager: Shutdown hook called
+       26/12/14 20:49:33 INFO ShutdownHookManager: Deleting directory /tmp/spark-3482b6df-1b4b-4f76-a4b7-e19efed2dc33/pyspark-faafcb85-e5ad-4781-8207-26ba9caa0eaa
+       26/12/14 20:49:34 INFO ShutdownHookManager: Deleting directory /tmp/temporary-604bd570-35f1-4645-a2b9-d0d4d006fca7
+       26/12/14 20:49:34 INFO ShutdownHookManager: Deleting directory /tmp/spark-3482b6df-1b4b-4f76-a4b7-e19efed2dc33
+       26/12/14 20:49:34 INFO ShutdownHookManager: Deleting directory /tmp/spark-76288d54-a1d2-473f-b5be-3e3b64561f2b
+[PASS] Web UIs and Jupyter answer
+[PASS] Application 'logs' link opens
+=== PASS: 13   FAIL: 1   (log: logs/preflight-20261214-203006.log) ===

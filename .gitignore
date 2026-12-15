@@ -7,3 +7,5 @@ data/processed/*
 !data/processed/.gitkeep
 logs/*
 !logs/.gitkeep
+
+!logs/*.log
