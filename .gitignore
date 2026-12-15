@@ -9,3 +9,5 @@ logs/*
 !logs/.gitkeep
 
 !logs/*.log
+
+!data/processed/metropt3_clean/
