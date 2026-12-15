@@ -11,3 +11,5 @@ logs/*
 !logs/*.log
 
 !data/processed/metropt3_clean/
+
+!data/raw/metropt3_raw.parquet
