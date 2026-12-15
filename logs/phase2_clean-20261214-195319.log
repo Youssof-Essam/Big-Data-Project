@@ -1,0 +1,68 @@
+26/12/14 19:53:36 INFO SparkContext: Running Spark version 3.5.3
+26/12/14 19:53:36 INFO SparkContext: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/14 19:53:36 INFO SparkContext: Java version 11.0.33.1
+26/12/14 19:53:36 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/14 19:53:36 INFO ResourceUtils: ==============================================================
+26/12/14 19:53:36 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/14 19:53:36 INFO ResourceUtils: ==============================================================
+26/12/14 19:53:36 INFO SparkContext: Submitted application: MetroPT-Phase2
+26/12/14 19:53:36 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 768, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/14 19:53:36 INFO ResourceProfile: Limiting resource is cpu
+26/12/14 19:53:36 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/14 19:53:37 INFO SecurityManager: Changing view acls to: root
+26/12/14 19:53:37 INFO SecurityManager: Changing modify acls to: root
+26/12/14 19:53:37 INFO SecurityManager: Changing view acls groups to: 
+26/12/14 19:53:37 INFO SecurityManager: Changing modify acls groups to: 
+26/12/14 19:53:37 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: root; groups with view permissions: EMPTY; users with modify permissions: root; groups with modify permissions: EMPTY
+26/12/14 19:53:37 INFO Utils: Successfully started service 'sparkDriver' on port 36207.
+26/12/14 19:53:37 INFO SparkEnv: Registering MapOutputTracker
+26/12/14 19:53:37 INFO SparkEnv: Registering BlockManagerMaster
+26/12/14 19:53:37 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/14 19:53:37 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/14 19:53:37 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/14 19:53:38 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-24e14c79-8f37-43ad-abb9-b4c0c2d7a1c7
+26/12/14 19:53:38 INFO MemoryStore: MemoryStore started with capacity 741.6 MiB
+26/12/14 19:53:38 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/14 19:53:39 INFO JettyUtils: Start Jetty client:4040 for SparkUI
+26/12/14 19:53:40 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/14 19:53:41 INFO Executor: Starting executor ID driver on host client
+26/12/14 19:53:41 INFO Executor: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/14 19:53:41 INFO Executor: Java version 11.0.33.1
+26/12/14 19:53:41 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/14 19:53:41 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@7ccade56 for default.
+26/12/14 19:53:41 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 33025.
+26/12/14 19:53:41 INFO NettyBlockTransferService: Server created on client:33025
+26/12/14 19:53:41 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/14 19:53:41 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, client, 33025, None)
+26/12/14 19:53:41 INFO BlockManagerMasterEndpoint: Registering block manager client:33025 with 741.6 MiB RAM, BlockManagerId(driver, client, 33025, None)
+26/12/14 19:53:41 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, client, 33025, None)
+26/12/14 19:53:41 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, client, 33025, None)
+26/12/14 19:53:45 INFO SingleEventLogFileWriter: Logging events to hdfs://namenode:8020/spark-events/local-1797278021047.inprogress
+[19:53:47] Spark master: local[2]
+[19:54:06] 1/4 reading the CSV from HDFS
+[19:55:13] 2/4 checking duplicates
+[19:57:30] 3/4 checking values
+[19:58:21] 4/4 caching cleaned readings
+
+=== CLEANING REPORT ===
+rows read                                             1,516,948  start
+unparsable lines                                              0  removed
+misspelled column name DV_eletric                             1  renamed to DV_electric
+missing cells                                                 0  counted
+rows containing missing values                                0  removed
+exact duplicate rows                                          0  removed
+timestamps with multiple distinct records                     0  retained 0 rows in these groups
+floating point noise (e.g. -0.0120000000000004)       1,516,839  rounded to 4 decimals
+physically impossible values                                  0  rows removed
+small negative pressures (-0.5 to 0 bar)              1,512,619  kept as measured
+rows kept                                             1,516,948  end
+[19:59:21] building features and state-specific IQR flags
+Saved 1,516,948 rows, 62 columns to hdfs:///project/processed/metropt3_clean
++------------+-------+
+|      period|  count|
++------------+-------+
+|      normal|1458326|
+|pre_leak_24h|  28668|
+|        leak|  29954|
++------------+-------+
+

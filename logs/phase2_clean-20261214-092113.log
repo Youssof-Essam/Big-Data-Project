@@ -1,0 +1,95 @@
+26/12/14 09:21:16 INFO SparkContext: Running Spark version 3.5.3
+26/12/14 09:21:16 INFO SparkContext: OS info Linux, 6.18.33.2-microsoft-standard-WSL2, amd64
+26/12/14 09:21:16 INFO SparkContext: Java version 11.0.33.1
+26/12/14 09:21:16 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/14 09:21:16 INFO ResourceUtils: ==============================================================
+26/12/14 09:21:16 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/14 09:21:16 INFO ResourceUtils: ==============================================================
+26/12/14 09:21:16 INFO SparkContext: Submitted application: MetroPT-Phase2
+26/12/14 09:21:16 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(memory -> name: memory, amount: 768, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/14 09:21:16 INFO ResourceProfile: Limiting resource is cpu
+26/12/14 09:21:16 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/14 09:21:16 INFO SecurityManager: Changing view acls to: root
+26/12/14 09:21:16 INFO SecurityManager: Changing modify acls to: root
+26/12/14 09:21:16 INFO SecurityManager: Changing view acls groups to: 
+26/12/14 09:21:16 INFO SecurityManager: Changing modify acls groups to: 
+26/12/14 09:21:16 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: root; groups with view permissions: EMPTY; users with modify permissions: root; groups with modify permissions: EMPTY
+26/12/14 09:21:16 INFO Utils: Successfully started service 'sparkDriver' on port 43669.
+26/12/14 09:21:17 INFO SparkEnv: Registering MapOutputTracker
+26/12/14 09:21:17 INFO SparkEnv: Registering BlockManagerMaster
+26/12/14 09:21:17 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/14 09:21:17 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/14 09:21:17 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/14 09:21:17 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-17c4a608-0d3d-4c47-bbc1-c920083ed30b
+26/12/14 09:21:17 INFO MemoryStore: MemoryStore started with capacity 741.6 MiB
+26/12/14 09:21:17 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/14 09:21:18 INFO JettyUtils: Start Jetty client:4040 for SparkUI
+26/12/14 09:21:18 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/14 09:21:18 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://spark-master:7077...
+26/12/14 09:21:18 INFO TransportClientFactory: Successfully created connection to spark-master/172.18.0.4:7077 after 31 ms (0 ms spent in bootstraps)
+26/12/14 09:21:18 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261214092118-0000
+26/12/14 09:21:18 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 43993.
+26/12/14 09:21:18 INFO NettyBlockTransferService: Server created on client:43993
+26/12/14 09:21:18 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/14 09:21:18 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, client, 43993, None)
+26/12/14 09:21:18 INFO BlockManagerMasterEndpoint: Registering block manager client:43993 with 741.6 MiB RAM, BlockManagerId(driver, client, 43993, None)
+26/12/14 09:21:18 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, client, 43993, None)
+26/12/14 09:21:18 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261214092118-0000/0 on worker-20261214091901-172.18.0.7-32915 (172.18.0.7:32915) with 2 core(s)
+26/12/14 09:21:18 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, client, 43993, None)
+26/12/14 09:21:18 INFO StandaloneSchedulerBackend: Granted executor ID app-20261214092118-0000/0 on hostPort 172.18.0.7:32915 with 2 core(s), 768.0 MiB RAM
+26/12/14 09:21:18 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261214092118-0000/1 on worker-20261214091901-172.18.0.6-38835 (172.18.0.6:38835) with 2 core(s)
+26/12/14 09:21:18 INFO StandaloneSchedulerBackend: Granted executor ID app-20261214092118-0000/1 on hostPort 172.18.0.6:38835 with 2 core(s), 768.0 MiB RAM
+26/12/14 09:21:19 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261214092118-0000/0 is now RUNNING
+26/12/14 09:21:19 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261214092118-0000/1 is now RUNNING
+26/12/14 09:21:20 INFO SingleEventLogFileWriter: Logging events to hdfs://namenode:8020/spark-events/app-20261214092118-0000.inprogress
+26/12/14 09:21:22 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+[09:21:22] Spark master: spark://spark-master:7077
+[09:21:26] 1/4 reading the CSV from HDFS
+[09:21:40] 2/4 looking for duplicates
+[09:21:54] 3/4 checking values
+[09:21:58] 4/4 keeping the clean rows in memory
+
+=== CLEANING REPORT ===
+rows read                                             1,516,948  start
+unparsable lines                                              0  removed
+misspelled column name DV_eletric (columns)                   1  renamed to DV_electric
+missing values (all columns)                                  0  rows removed
+exact duplicate rows                                          0  removed
+repeated timestamps                                           0  one row kept
+floating point noise (e.g. -0.0120000000000004)       1,516,839  rounded to 4 decimals
+physically impossible values                                  0  rows removed
+small negative pressures (sensor offset)              1,512,619  set to 0
+rows kept                                             1,516,948  end
+[09:22:07] checking contradictions between signals
+
+=== INCONSISTENCIES (rows kept) ===
+COMP differs from MPG (documented as identical)                       6,512    0.429%
+no-intake (COMP=1) while outlet under load (DV_electric=1)            6,536    0.431%
+TP3 and Reservoirs differ by more than 0.5 bar                            0      0.0%
+low pressure alarm on although TP3 >= 7 bar                             826    0.054%
+TP3 < 7 bar but no low pressure alarm                                   169    0.011%
+current shows load but outlet valve is off                            4,181    0.276%
+Oil_level = 1 (documented as LOW oil)                             1,371,557   90.416%
+[09:22:09] looking for time gaps
+
+=== TIME GAPS === {'median_step_s': 10, 'gaps': 331, 'lost_s': 3274263, 'span_s': 18417590}
++-------------------+-------------------+-----+
+|previous           |timestamp          |hours|
++-------------------+-------------------+-----+
+|2020-04-25 01:10:51|2020-04-27 01:12:49|48.03|
+|2020-06-27 10:53:07|2020-06-28 23:07:43|36.24|
+|2020-02-28 23:57:08|2020-03-01 04:00:09|28.05|
+|2020-08-04 07:42:28|2020-08-05 08:23:01|24.68|
+|2020-05-24 00:39:23|2020-05-25 01:14:14|24.58|
++-------------------+-------------------+-----+
+
+[09:22:16] building features and saving Parquet to HDFS
+Saved 1,516,948 rows, 27 columns to hdfs:///project/processed/metropt3_clean
++------------+-------+
+|      period|  count|
++------------+-------+
+|      normal|1458326|
+|pre_leak_24h|  28668|
+|        leak|  29954|
++------------+-------+
+
